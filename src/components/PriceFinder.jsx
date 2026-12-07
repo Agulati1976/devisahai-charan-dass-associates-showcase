@@ -113,7 +113,8 @@ export default function PriceFinder({ dataUrl = "/prices.json", quoteHref = "/co
           <div aria-live="polite">
             {depot && <>
               <p><strong>Nearest {depot.partial ? "mapped " : ""}listed depot</strong> · {depot.label}</p>
-              <p className="pf-note">About {Math.round(depot.distance)} km by straight-line distance using locality centres. Confirm stock and dispatch with our team. <a href="https://www.geonames.org/export/" target="_blank" rel="noreferrer">Location data by GeoNames</a>.</p>
+              <p className="pf-note">{depot.distance < 1 ? "Mapped to the selected city area." :
+                `About ${Math.round(depot.distance)} km by straight-line distance using locality centres.`} Confirm stock and dispatch with our team. <a href="https://www.geonames.org/export/" target="_blank" rel="noreferrer">Location data by GeoNames</a>.</p>
               <button className="pf-btn alt" type="button" onClick={() => { setMode("Ex-Depot"); setLocation(depot.id); }}>
                 Show ex-depot price
               </button>
