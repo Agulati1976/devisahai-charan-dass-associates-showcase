@@ -23,6 +23,7 @@
 .pf-dot { width: .5rem; height: .5rem; border-radius: 50%; background: hsl(var(--brand-gold)); }
 .pf-heading h2 { margin: .55rem 0 .4rem; color: hsl(var(--primary)); font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; font-weight: 800; }
 .pf-heading p { margin: 0; color: hsl(var(--muted-foreground)); font-size: .9rem; line-height: 1.6; }
+.pf-heading .pf-updated { margin-top: .65rem; color: hsl(var(--primary)); font-size: .82rem; font-weight: 600; }
 
 .pf-group-label {
   display: flex;

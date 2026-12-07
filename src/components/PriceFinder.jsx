@@ -64,6 +64,10 @@ export default function PriceFinder({ dataUrl = "/prices.json", quoteHref = "/co
   const locations = selected ? [...selected.locations].sort((a, b) => a[0].localeCompare(b[0])) : [];
   const hit = locations.find((l) => l[0] === location);
   const source = data?.meta.sources[product];
+  const updatedAt = data?.meta.updated_at ? new Date(data.meta.updated_at) : null;
+  const updatedDate = updatedAt && !Number.isNaN(updatedAt.getTime())
+    ? updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+    : null;
 
   const resetBelow = () => { setPolymer(""); setPlant(""); setFilter(""); setGradeIdx(""); setLocation(""); };
 
@@ -80,6 +84,7 @@ export default function PriceFinder({ dataUrl = "/prices.json", quoteHref = "/co
         <span className="pf-eyebrow"><span className="pf-dot" /> RELIANCE POLYMERS</span>
         <h2>Find your polymer price</h2>
         <p>Choose your product and supply details to see the listed price per metric tonne.</p>
+        {updatedDate && <p className="pf-updated">Last updated <time dateTime={data.meta.updated_at}>{updatedDate}</time></p>}
       </div>
       {error && <p className="pf-error" role="status">The latest price file could not be refreshed. Please confirm any displayed rate with our team.</p>}
 

@@ -17,6 +17,7 @@ JSON shape:
 Identical price lists for the same grade made at several plants are merged into one entry.
 """
 import csv, json, sys, collections
+from datetime import datetime, timezone
 args = sys.argv[1:]
 types = {"Domestic", "Ex-Depot"}            # public: delivered + ex-depot (see DEVELOPER_SPEC.md)
 if "--types" in args:
@@ -54,7 +55,8 @@ for g in merged.values():
     g["plant"] = ", ".join(dict.fromkeys(g.pop("plants")))
     grades.append(g)
 
-out = {"meta": {"unit": "INR/MT", "gst": "excluded", "sources": sources}, "grades": grades}
+updated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+out = {"meta": {"unit": "INR/MT", "gst": "excluded", "sources": sources, "updated_at": updated_at}, "grades": grades}
 json.dump(out, open(dst, "w"), separators=(",", ":"))
 import os
 print(f"{len(grades)} grade entries, {sum(len(g['locations']) for g in grades)} prices, "

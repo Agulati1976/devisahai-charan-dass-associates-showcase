@@ -143,6 +143,8 @@ function pricingPublish(string $folder, string $draftPath): array
         $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
         $next = json_encode($draft['data'], $flags);
         if ($next !== $current) {
+            $draft['data']['meta']['updated_at'] = gmdate('Y-m-d\TH:i:s\Z');
+            $next = json_encode($draft['data'], $flags);
             pricingWrite($folder . '/previous.json', $current);
             pricingWrite($folder . '/current.json', $next);
         }

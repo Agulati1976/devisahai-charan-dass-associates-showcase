@@ -22,6 +22,7 @@ describe("Price Finder", () => {
     </Routes></MemoryRouter>);
 
     await screen.findByText("Find your polymer price");
+    expect(screen.getByText("1 December 2026").getAttribute("datetime")).toBe("2026-12-01T10:44:06Z");
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "HDPE" } });
     fireEvent.change(screen.getByLabelText("Plant"), { target: { value: "Hazira" } });
     fireEvent.change(screen.getByPlaceholderText("Type to filter grades"), { target: { value: "46GP009" } });
