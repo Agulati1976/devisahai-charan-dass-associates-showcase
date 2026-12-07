@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -8,7 +9,6 @@ import AdminLayout from "@/components/AdminLayout";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Products from "./pages/Products";
-import Prices from "./pages/Prices";
 import Reliance from "./pages/Reliance";
 import Contact from "./pages/Contact";
 import PPProduct from "./pages/PPProduct";
@@ -40,6 +40,7 @@ import NotFound from "./pages/NotFound";
 import PageMetadata from "./components/PageMetadata";
 
 const queryClient = new QueryClient();
+const Prices = lazy(() => import("./pages/Prices"));
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -53,7 +54,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/about" element={<About />} />
             <Route path="/products" element={<Products />} />
-            <Route path="/prices" element={<Prices />} />
+            <Route path="/prices" element={<Suspense fallback={<p className="p-6" role="status">Loading prices…</p>}><Prices /></Suspense>} />
             <Route path="/products/pp" element={<PPProduct />} />
             <Route path="/products/pe" element={<PEProduct />} />
             <Route path="/products/pvc" element={<PVCProduct />} />
@@ -74,6 +75,8 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
           </Route>
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/pricing-team/login" element={<AdminLogin pricingOnly />} />
+          <Route path="/pricing-team" element={<AdminPricing teamPortal />} />
           <Route path="/login" element={<UserLogin />} />
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminDashboard />} />

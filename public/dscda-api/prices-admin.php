@@ -19,7 +19,7 @@ function pricingSupabase(string $url, array $headers): array
     return json_decode($response, true, 32, JSON_THROW_ON_ERROR);
 }
 
-function pricingAdmin(string $folder): string
+function pricingIdentity(string $folder): array
 {
     $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     if (!preg_match('/\ABearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\z/', $authorization) || strlen($authorization) > 8192) {
@@ -33,8 +33,38 @@ function pricingAdmin(string $folder): string
         throw new PricingError('Sign in again to manage pricing.', 401);
     }
     $role = pricingSupabase($config['url'] . '/rest/v1/user_roles?select=role&role=eq.admin&user_id=eq.' . $id . '&limit=1', $headers);
-    if (($role[0]['role'] ?? '') !== 'admin') throw new PricingError('Only admins can manage pricing.', 403);
-    return $id;
+    return ['id' => $id, 'admin' => ($role[0]['role'] ?? '') === 'admin',
+        'email' => !empty($user['email_confirmed_at']) ? strtolower($user['email'] ?? '') : ''];
+}
+
+function pricingEditors(string $folder): array
+{
+    $file = $folder . '/editors.json';
+    return is_file($file) ? json_decode(file_get_contents($file), true, 32, JSON_THROW_ON_ERROR) : [];
+}
+
+function pricingTeam(string $folder, bool $admin): array
+{
+    if (!$admin) throw new PricingError('Only admins can manage pricing access.', 403);
+    if (!isset($_POST['email'])) return pricingEditors($folder);
+    $email = $_POST['email'];
+    if (!is_string($email) || strlen($email) > 254 || !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
+        throw new PricingError('Enter a valid team email address.', 400);
+    }
+    $email = strtolower(trim($email));
+    $operation = $_POST['operation'] ?? '';
+    if (!in_array($operation, ['add', 'remove'], true)) throw new PricingError('Invalid access change.', 400);
+    $lock = fopen($folder . '/editors.lock', 'c');
+    if ($lock === false || !flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock team access');
+    try {
+        $editors = array_diff(pricingEditors($folder), [$email]);
+        if ($operation === 'add') $editors[] = $email;
+        sort($editors);
+        pricingWrite($folder . '/editors.json', json_encode($editors, JSON_THROW_ON_ERROR));
+        return $editors;
+    } finally {
+        fclose($lock);
+    }
 }
 
 function pricingWrite(string $target, string $contents): void
@@ -50,10 +80,8 @@ function pricingWrite(string $target, string $contents): void
     }
 }
 
-function pricingPreview(string $folder, string $draftPath, string $current): array
+function pricingPdf(): array
 {
-    $product = $_POST['product'] ?? '';
-    if (!in_array($product, ['PE', 'PP', 'PVC'], true)) throw new PricingError('Choose PE, PP or PVC.', 400);
     $pdf = $_FILES['circular'] ?? [];
     if (($pdf['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || $pdf['size'] < 1 || $pdf['size'] > 5 * 1024 * 1024) {
         throw new PricingError('Choose a PDF circular under 5 MB.', 400);
@@ -61,6 +89,47 @@ function pricingPreview(string $folder, string $draftPath, string $current): arr
     if ((new finfo(FILEINFO_MIME_TYPE))->file($pdf['tmp_name']) !== 'application/pdf') {
         throw new PricingError('The uploaded file must be a PDF.', 400);
     }
+    return $pdf;
+}
+
+function pricingArchive(string $folder, string $file, string $name): array
+{
+    $directory = $folder . '/pdfs';
+    if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
+        throw new RuntimeException('Could not create PDF archive');
+    }
+    $id = hash_file('sha256', $file);
+    $record = ['id' => $id, 'name' => basename(str_replace('\\', '/', $name)), 'uploaded_at' => gmdate('c')];
+    pricingWrite($directory . '/' . $id . '.pdf', file_get_contents($file));
+    pricingWrite($directory . '/' . $id . '.json', json_encode($record, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
+    return $record;
+}
+
+function pricingFiles(string $folder): array
+{
+    $files = array_map(fn ($path) => json_decode(file_get_contents($path), true, 32, JSON_THROW_ON_ERROR),
+        glob($folder . '/pdfs/*.json') ?: []);
+    usort($files, fn ($a, $b) => strcmp($b['uploaded_at'], $a['uploaded_at']));
+    return $files;
+}
+
+function pricingDownload(string $folder): never
+{
+    $id = $_POST['id'] ?? '';
+    if (!is_string($id) || !preg_match('/\A[a-f0-9]{64}\z/', $id)) throw new PricingError('Invalid PDF.', 400);
+    $path = $folder . '/pdfs/' . $id . '.pdf';
+    if (!is_file($path)) throw new PricingError('PDF not found.', 404);
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: attachment; filename="circular.pdf"');
+    readfile($path);
+    exit;
+}
+
+function pricingPreview(string $folder, string $draftPath, string $current): array
+{
+    $product = $_POST['product'] ?? '';
+    if (!in_array($product, ['PE', 'PP', 'PVC'], true)) throw new PricingError('Choose PE, PP or PVC.', 400);
+    $pdf = pricingPdf();
 
     $tools = $folder . '/tools';
     $extractor = $folder . '/bin/pdftotext';
@@ -83,6 +152,7 @@ function pricingPreview(string $folder, string $draftPath, string $current): arr
         }
         $summary = json_decode($summary, true, 32, JSON_THROW_ON_ERROR);
         $new = json_decode(file_get_contents($work . '/product.json'), true, 32, JSON_THROW_ON_ERROR);
+        pricingArchive($folder, $input, $pdf['name']);
     } finally {
         foreach (['circular.pdf', 'product.csv', 'product_rejects.csv', 'product.json', 'extract.log'] as $name) {
             if (is_file($work . '/' . $name)) unlink($work . '/' . $name);
@@ -171,9 +241,20 @@ try {
     }
     if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 6 * 1024 * 1024) throw new PricingError('Request too large.', 413);
     $folder = $private . '/pricing';
-    $user = pricingAdmin($folder);
-    $draft = $folder . '/draft-' . hash('sha256', $user) . '.json';
+    $user = pricingIdentity($folder);
+    if (!$user['admin'] && !in_array($user['email'], pricingEditors($folder), true)) {
+        throw new PricingError('Your account has not been granted pricing access.', 403);
+    }
+    $draft = $folder . '/draft-' . hash('sha256', $user['id']) . '.json';
     $data = match ($_GET['action'] ?? '') {
+        'access' => ['admin' => $user['admin']],
+        'team' => pricingTeam($folder, $user['admin']),
+        'files' => pricingFiles($folder),
+        'archive' => (function () use ($folder) {
+            $pdf = pricingPdf();
+            return pricingArchive($folder, $pdf['tmp_name'], $pdf['name']);
+        })(),
+        'download' => pricingDownload($folder),
         'preview' => pricingPreview($folder, $draft, pricingCurrent($folder)),
         'publish' => pricingPublish($folder, $draft),
         default => throw new PricingError('Unsupported pricing action.', 404),

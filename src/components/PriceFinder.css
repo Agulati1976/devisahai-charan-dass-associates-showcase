@@ -96,3 +96,37 @@
   .pf-tabs[aria-label="Supply type"] button { min-width: 0; padding: .55rem .4rem; font-size: .78rem; }
   .pf-heading { margin-bottom: 1.3rem; }
 }
+.pf-circular { margin: -.65rem 0 1.35rem; color: hsl(var(--primary)); font-size: .85rem; font-weight: 600; }
+.pf-search { position: relative; }
+.pf input[role=combobox] {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: .4rem;
+  padding: .65rem .8rem;
+  border: 1px solid hsl(var(--brand-gray-200));
+  border-radius: 9px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.pf-search-menu {
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  width: 100%;
+  max-height: 19rem;
+  overflow-y: auto;
+  border: 1px solid hsl(var(--brand-gray-200));
+  border-radius: 9px;
+  background: hsl(var(--background));
+  box-shadow: 0 10px 28px hsl(var(--brand-blue) / .13);
+}
+.pf-search-menu [role=option], .pf-search-menu p { padding: .65rem .8rem; }
+.pf-search-menu [role=option] { cursor: pointer; }
+.pf-search-menu [role=option]:hover, .pf-search-menu [aria-selected=true] { background: hsl(var(--secondary)); }
+.pf-depot { margin-top: 1.25rem; }
+.pf-depot div[aria-live] p { margin: .6rem 0; font-size: .85rem; }
+.pf-depot a { text-decoration: underline; }

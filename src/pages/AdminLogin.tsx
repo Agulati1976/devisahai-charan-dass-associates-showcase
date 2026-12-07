@@ -5,7 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo-dc.jpeg";
 
-const AdminLogin = () => {
+const AdminLogin = ({ pricingOnly = false }: { pricingOnly?: boolean }) => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,6 +18,11 @@ const AdminLogin = () => {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+
+      if (pricingOnly) {
+        navigate("/pricing-team");
+        return;
+      }
 
       const { data: roles, error: roleErr } = await supabase
         .from("user_roles")
@@ -66,7 +71,7 @@ const AdminLogin = () => {
             <img src={logo} alt="DSCD" className="h-10 mb-1" />
           </div>
           <h1 className="text-2xl font-extrabold text-foreground mb-1">Welcome back</h1>
-          <p className="text-sm text-muted-foreground mb-8">Sign in to the admin dashboard</p>
+          <p className="text-sm text-muted-foreground mb-8">{pricingOnly ? "Sign in to manage price circulars" : "Sign in to the admin dashboard"}</p>
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
