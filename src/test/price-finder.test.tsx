@@ -9,7 +9,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 describe("Price Finder", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => prices }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...prices, meta: { ...prices.meta, updated_at: "2026-12-01T10:44:06Z" } }) }));
   });
   afterEach(() => vi.unstubAllGlobals());
 
