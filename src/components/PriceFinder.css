@@ -96,7 +96,7 @@
   .pf-tabs[aria-label="Supply type"] button { min-width: 0; padding: .55rem .4rem; font-size: .78rem; }
   .pf-heading { margin-bottom: 1.3rem; }
 }
-.pf-circular { margin: -.65rem 0 1.35rem; color: hsl(var(--primary)); font-size: .85rem; font-weight: 600; }
+.pf-circular { margin: .65rem 0 0; color: hsl(var(--primary)); font-size: .85rem; font-weight: 600; line-height: 1.5; }
 .pf-search { position: relative; }
 .pf input[role=combobox] {
   display: block;
