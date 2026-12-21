@@ -6,7 +6,7 @@ In **Admin → Pricing → Team upload access**, an admin can grant a team membe
 
 Customers pick a grade without selecting a plant. When the circular lists more than one rate for the selected location and grade, the page shows the range. Depot suggestions use approximate locality coordinates from [GeoNames](https://www.geonames.org/export/) (CC BY 4.0) and match only depot entries listed for that grade. Keep the locality mappings in `src/components/priceFinderData.js` current when circulars introduce new depots.
 
-The Price Finder loads `/prices.json` when the page opens and refreshes it every 10 minutes. The bundled file uses PP prices effective **17 December 2026**, PVC prices effective **1 December 2026**, and PE prices effective **1 November 2026**. On Hostinger, the live route prefers the file published through Admin, which is stored outside the website folder so it survives frontend deploys.
+The Price Finder loads `/prices.json` when the page opens and refreshes it every 10 minutes. The bundled file uses PP prices effective **17 December 2026**, PVC prices effective **1 December 2026**, and PE prices effective **8 December 2026**. On Hostinger, the live route prefers the file published through Admin, which is stored outside the website folder so it survives frontend deploys.
 
 ## Manual preparation
 
@@ -21,7 +21,7 @@ The Price Finder loads `/prices.json` when the page opens and refreshes it every
 
    Run only the lines for products whose PDF changed. If the circular layout has changed, stop and review the parser output before publishing.
 
-3. Review each changed `prices_*_rejects.csv`. The November PE circular has 70 prices with no location label; do not guess the location. Build the combined file with **all three** CSVs:
+3. Review each changed `prices_*_rejects.csv`. The 8 December PE circular has 70 prices with no location label. Keep these entries in the rejects file until their locations are confirmed. Build the combined file with **all three** CSVs:
 
    ```text
    python build_prices_json.py prices.json prices_PE.csv prices_PP.csv prices_PVC.csv

@@ -29,13 +29,13 @@ describe("Price Finder", () => {
     fireEvent.click(screen.getByRole("option", { name: "46GP009", exact: true }));
     const delhi = screen.getByRole<HTMLOptionElement>("option", { name: "DELHI, DL", exact: true });
     fireEvent.change(screen.getByLabelText("Delivery location"), { target: { value: delhi.value } });
-    expect(screen.getByText(/Rs 1,46,330 to Rs 1,46,331/)).toBeTruthy();
+    expect(screen.getByText(/Rs 1,34,330 to Rs 1,34,331/)).toBeTruthy();
     expect(screen.queryByLabelText("Plant")).toBeNull();
-    expect(screen.getByText(/PE\/2026-27\/027, effective November 01, 2026/)).toBeTruthy();
+    expect(screen.getByText(/PE\/2026-27\/030, effective December 08, 2026/)).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Request quote" }));
     await waitFor(() => expect((screen.getByPlaceholderText("How can we help you?") as HTMLTextAreaElement).value).toContain("46GP009"));
     expect((screen.getByPlaceholderText("How can we help you?") as HTMLTextAreaElement).value).toContain("DELHI");
-    expect((screen.getByPlaceholderText("How can we help you?") as HTMLTextAreaElement).value).toContain("1,46,331");
+    expect((screen.getByPlaceholderText("How can we help you?") as HTMLTextAreaElement).value).toContain("1,34,331");
   });
 
   it("shows the PVC circular date and recommends a depot listed for the selected grade", async () => {
